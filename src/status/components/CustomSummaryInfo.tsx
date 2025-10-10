@@ -53,7 +53,7 @@ export const CreateImportSummary = ({ customSummary }: Props) => {
             customSummary?.create!.createdRows >= 0 && (
                 <div className="flex flex-row items-center">
                     <div className="my-2 mr-5 text-center">
-                    <CheckIcon className="text-hello-csv-success-light h-8 w-8" />
+                    <CheckIcon className="icon-success h-8 w-8" />
                     </div>
                     <div className="flex-1">
                         <div className="my-2 text-sm text-gray-500">
@@ -76,7 +76,7 @@ export const CreateImportSummary = ({ customSummary }: Props) => {
             customSummary?.create!.skippedDuplicates > 0 && (
                 <div className="flex flex-row items-center">
                 <div className="my-2 mr-5 text-center">
-                <XMarkIcon className="text-hello-csv-danger-light h-8 w-8" />
+                <XMarkIcon className="icon-danger h-8 w-8" />
                 </div>
                 <div className="flex-1">
                     <div className="my-2 text-sm text-gray-500">
@@ -105,7 +105,7 @@ export const CreateUpdateImportSummary = ({ customSummary }: Props) => {
         <div>
           <div className="flex flex-row items-center">
             <div className="my-2 mr-5 text-center">
-              <CheckIcon className="text-hello-csv-success-light h-8 w-8" />
+              <CheckIcon className="icon-success h-8 w-8" />
             </div>
             <div className="flex-1">
               {customSummary?.createUpdate && (
@@ -148,7 +148,7 @@ export const UpdateImportSummary = ({ customSummary }: Props) => {
           {
             customSummary?.update!.updatedRows >= 0 && (<div className="flex flex-row items-center">
             <div className="my-2 mr-5 text-center">
-              <CheckIcon className="text-hello-csv-success-light h-8 w-8" />
+              <CheckIcon className="icon-success h-8 w-8" />
             </div>
             <div className="flex-1">
                 <div className="my-2 text-sm text-gray-500">  
@@ -168,7 +168,7 @@ export const UpdateImportSummary = ({ customSummary }: Props) => {
           {
             customSummary?.update!.skippedNotFound > 0 && (<div className="flex flex-row items-center">
             <div className="my-2 mr-5 text-center">
-              <XMarkIcon className="text-hello-csv-danger-light h-8 w-8" />
+              <XMarkIcon className="icon-danger h-8 w-8" />
             </div>
             <div className="flex-1">    
                 <div className="my-2 text-sm text-gray-500">
