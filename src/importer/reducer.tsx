@@ -104,6 +104,11 @@ const reducer = (
         rowFile: action.payload.rowFile,
         mode: 'mapping',
       };
+    case 'INVALID_FILE_SET':
+      return {
+        ...state,
+        invalidRowsFile: action.payload.invalidRowsFile
+      };
     case 'UPLOAD':
       return { ...state, mode: 'upload' };
     case 'COLUMN_MAPPING_CHANGED': {

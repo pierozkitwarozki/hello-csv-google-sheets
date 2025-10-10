@@ -42,7 +42,8 @@ function ImporterBody({
   customSuggestedMapper,
   file,
   skipSummary,
-  skipHeaderMapping
+  skipHeaderMapping,
+  invalidRowsFile
 }: ImporterDefinitionWithDefaults) {
   const { t } = useTranslations();
 
@@ -239,6 +240,13 @@ function ImporterBody({
     }
     setCustomFile(file);
   }, [file, mode]);
+
+  useEffect(() => {
+    if (!invalidRowsFile) {
+      return;
+    }
+    dispatch({ type: 'INVALID_FILE_SET', payload: { invalidRowsFile } });
+  }, [invalidRowsFile]);
 
   return (
     <ThemeSetter>

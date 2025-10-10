@@ -42,6 +42,7 @@ export interface ImporterDefinition {
   file?: File | null;
   skipSummary?: boolean;
   skipHeaderMapping?: boolean;
+  invalidRowsFile?: File | null;
 }
 
 export type CsvDownloadMode = 'value' | 'label';
@@ -77,6 +78,7 @@ export interface ImporterState {
   columnMappings?: ColumnMapping[];
   importProgress: number;
   importStatistics?: ImportStatistics;
+  invalidRowsFile?: File | null;
 }
 
 export type ImporterOutputFieldType = string | number | undefined;
@@ -103,6 +105,10 @@ export type ImporterAction =
       type: 'FILE_PARSED';
       payload: { parsed: ParsedFile; rowFile: File };
     } // Sets the parsed file and changes the mode to 'mapping'
+  | {
+      type: 'INVALID_FILE_SET';
+      payload: { invalidRowsFile: File | null };
+    } // Sets the file with invalid rows afer import attempt
   | { type: 'UPLOAD' } // Changes the mode to 'upload' - used when going back from in the mapping screen
   | { type: 'COLUMN_MAPPING_CHANGED'; payload: { mappings: ColumnMapping[] } } // Sets the proper mappings
   | { type: 'DATA_MAPPED'; payload: { mappedData: MappedData } } // Sets mapped data as sheetData, optionally runs onDataColumnsMapped callback calls validations, changes the mode to 'preview'

@@ -121,6 +121,14 @@ export function downloadSheetAsCsv(
   URL.revokeObjectURL(url);
 }
 
+export function downloadBlobAsFile(file: File | Blob, fileNameWithExtension: string) {
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileNameWithExtension;
+  a.click();
+}
+
 export function getLabelDict(
   columnDefinition: SheetColumnReferenceDefinition,
   enumLabelDict: EnumLabelDict
