@@ -100,12 +100,12 @@
     "importDetails": "Détails de l'importation",
     "importDetailsDescription": "Détails sur votre dernière importation",
     "fileInformation": "Informations sur le fichier",
-    "invalidRowsFileInformation": "Informations sur le fichier des lignes invalides",
+    "invalidRowsFileInformation": "Vérifiez le rapport d'erreur, corrigez les données manquantes ou invalides, puis créez une nouvelle importation pour traiter tous les enregistrements de votre fichier d'origine.",
     "dataEnteredManually": "Données saisies manuellement",
     "original": "Original",
     "processed": "Traité",
     "downloadProcessedData": "Télécharger les données traitées",
-    "downloadInvalidRows": "Télécharger les lignes invalides",
+    "downloadInvalidRows": "Télécharger le rapport d'erreur",
     "importResults": "Résultats de l'importation",
     "totalRows": "{{totalRows}} enregistrements",
     "status": "Statut",
@@ -114,6 +114,10 @@
     "statisticsSkipped": "{{skipped}} ignorés",
     "statisticsFailed": "{{failed}} échoués",
     "statisticsImported": "{{imported}} importés",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "toCreate": "To Create: {{x}}",
+    "toSkipDuplicates": "To Skip (duplicates): {{x}}",
+    "toUpdate": "To update: {{x}}",
+    "toSkipNotFound": "To skip (not found): {{x}}"
   }
 }

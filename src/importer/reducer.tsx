@@ -104,10 +104,10 @@ const reducer = (
         rowFile: action.payload.rowFile,
         mode: 'mapping',
       };
-    case 'INVALID_FILE_SET':
+    case 'CUSTOM_SUMMARY_SET':
       return {
         ...state,
-        invalidRowsFile: action.payload.invalidRowsFile
+        customSummary: action.payload.customSummary
       };
     case 'UPLOAD':
       return { ...state, mode: 'upload' };

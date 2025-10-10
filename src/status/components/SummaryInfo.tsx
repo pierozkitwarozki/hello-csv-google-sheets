@@ -11,7 +11,6 @@ import { Button, Badge } from '@/components';
 import { useTranslations } from '@/i18';
 import { useImporterState } from '@/importer/reducer';
 import { useImporterDefinition } from '@/importer/hooks';
-import { downloadBlobAsFile } from '@/utils';
 
 type Props = {
   completedWithErrors?: boolean;
@@ -27,8 +26,7 @@ export default function SummaryInfo({
     mode,
     sheetData,
     importStatistics: statistics,
-    sheetDefinitions,
-    invalidRowsFile
+    sheetDefinitions
   } = useImporterState();
   const { csvDownloadMode } = useImporterDefinition();
   const { t } = useTranslations();
@@ -73,40 +71,6 @@ export default function SummaryInfo({
             </div>
             
           </div>
-          { invalidRowsFile && <div className="border-b border-gray-200 pb-2"></div>}
-          {
-            invalidRowsFile && <div className="flex flex-row">
-            <div className="my-2 mr-5 text-center">
-              <DocumentTextIcon className="text-hello-csv-primary h-8 w-8" />
-            </div>
-            <div className="flex-1">
-              <div className="my-2 text-sm font-light uppercase">
-                {t('importStatus.invalidRowsFileInformation')}
-              </div>
-              <div className="text-md my-2 font-medium">
-                {'invalid-rows.csv'}
-              </div>
-              <div className="my-2 text-sm text-gray-500">
-                {`${t('importStatus.original')}: ${formatFileSize(invalidRowsFile?.size || 0)} · ${t('importStatus.processed')}: ${formatFileSize(getDataSize(sheetData, sheetDefinitions, enumLabelDict, csvDownloadMode))}`}
-              </div>
-              <div className="mt-5">
-                <Button
-                  variant="tertiary"
-                  outline
-                  onClick={() =>
-                    downloadBlobAsFile(
-                      invalidRowsFile,
-                      'invalid-rows.csv'
-                    )
-                  }
-                >
-                  {t('importStatus.downloadInvalidRows')}
-                </Button>
-              </div>
-            </div>
-            
-          </div>
-          }
         </div>
         <div className="border-b border-gray-200 pb-2"></div>
         <div>

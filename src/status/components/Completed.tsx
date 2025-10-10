@@ -14,7 +14,7 @@ interface Props {
 }
 
 export default function Completed({ resetState, enumLabelDict, skipSummary }: Props) {
-  const { sheetData, importStatistics: statistics } = useImporterState();
+  const { sheetData, importStatistics: statistics, customSummary } = useImporterState();
   const { onSummaryFinished } = useImporterDefinition();
   const { t } = useTranslations();
 
@@ -31,7 +31,8 @@ export default function Completed({ resetState, enumLabelDict, skipSummary }: Pr
   return (
     <div className="flex flex-col">
       <div className="text-2xl">{t('importStatus.dataImport')}</div>
-      <div className="mt-4">
+      {
+        !customSummary && (<div className="mt-4">
         <Alert
           variant={completedWithErrors ? 'warning' : 'success'}
           header={t(
@@ -45,7 +46,8 @@ export default function Completed({ resetState, enumLabelDict, skipSummary }: Pr
             }
           )}
         />
-      </div>
+      </div>)
+      }
       {!skipSummary && <div className="mt-6">
         <Summary
           completedWithErrors={completedWithErrors}

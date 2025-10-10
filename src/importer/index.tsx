@@ -43,7 +43,7 @@ function ImporterBody({
   file,
   skipSummary,
   skipHeaderMapping,
-  invalidRowsFile
+  customSummary,
 }: ImporterDefinitionWithDefaults) {
   const { t } = useTranslations();
 
@@ -242,11 +242,11 @@ function ImporterBody({
   }, [file, mode]);
 
   useEffect(() => {
-    if (!invalidRowsFile) {
+    if (!customSummary) {
       return;
     }
-    dispatch({ type: 'INVALID_FILE_SET', payload: { invalidRowsFile } });
-  }, [invalidRowsFile]);
+    dispatch({ type: 'CUSTOM_SUMMARY_SET', payload: { customSummary } });
+  }, [customSummary]);
 
   return (
     <ThemeSetter>

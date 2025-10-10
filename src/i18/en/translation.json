@@ -99,12 +99,12 @@
     "importDetails": "Import details",
     "importDetailsDescription": "Details about your recent data import",
     "fileInformation": "File information",
-    "invalidRowsFileInformation": "Invalid rows file information",
+    "invalidRowsFileInformation": "Check the error report, correct the missing or invalid data, and create a new import to process all records from your original file.",
     "dataEnteredManually": "Data entered manually",
     "original": "Original",
     "processed": "Processed",
     "downloadProcessedData": "Download processed data",
-    "downloadInvalidRows": "Download invalid rows",
+    "downloadInvalidRows": "Download error report",
     "importResults": "Import results",
     "totalRows": "{{totalRows}} rows",
     "status": "Status",
@@ -113,6 +113,10 @@
     "statisticsSkipped": "{{skipped}} skipped",
     "statisticsFailed": "{{failed}} failed",
     "statisticsImported": "{{imported}} imported",
-    "continue": "Continue"
+    "continue": "Continue",
+    "toCreate": "To create: {{x}}",
+    "toSkipDuplicates": "To skip (duplicates & conflicts): {{x}}",
+    "toUpdate": "To update: {{x}}",
+    "toSkipNotFound": "To skip (not found): {{x}}"
   }
 }

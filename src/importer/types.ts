@@ -42,7 +42,29 @@ export interface ImporterDefinition {
   file?: File | null;
   skipSummary?: boolean;
   skipHeaderMapping?: boolean;
+  customSummary?: CustomSummaryData;
+}
+
+export interface CustomSummaryData {
   invalidRowsFile?: File | null;
+  update?: UpdateSummaryData;
+  create?: CreateSummaryData;
+  createUpdate?: CreateUpdateSummaryData;
+}
+
+export interface UpdateSummaryData {
+  updatedRows: number;
+  skippedNotFound: number;
+}
+
+export interface CreateSummaryData {
+  createdRows: number;
+  skippedDuplicates: number;
+}
+
+export interface CreateUpdateSummaryData {
+  createdRows: number;
+  updatedRows: number;
 }
 
 export type CsvDownloadMode = 'value' | 'label';
@@ -78,7 +100,7 @@ export interface ImporterState {
   columnMappings?: ColumnMapping[];
   importProgress: number;
   importStatistics?: ImportStatistics;
-  invalidRowsFile?: File | null;
+  customSummary?: CustomSummaryData;
 }
 
 export type ImporterOutputFieldType = string | number | undefined;
@@ -106,8 +128,8 @@ export type ImporterAction =
       payload: { parsed: ParsedFile; rowFile: File };
     } // Sets the parsed file and changes the mode to 'mapping'
   | {
-      type: 'INVALID_FILE_SET';
-      payload: { invalidRowsFile: File | null };
+      type: 'CUSTOM_SUMMARY_SET';
+      payload: { customSummary: CustomSummaryData };
     } // Sets the file with invalid rows afer import attempt
   | { type: 'UPLOAD' } // Changes the mode to 'upload' - used when going back from in the mapping screen
   | { type: 'COLUMN_MAPPING_CHANGED'; payload: { mappings: ColumnMapping[] } } // Sets the proper mappings
