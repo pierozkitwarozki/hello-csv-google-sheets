@@ -17,6 +17,7 @@ import { useLongPress } from '@/utils/hooks';
 
 interface Props {
   rowId: string;
+  columnPosition: number;
   columnDefinition: SheetColumnDefinition;
   value: ImporterOutputFieldType;
   onUpdated: (value: ImporterOutputFieldType) => void;
@@ -28,6 +29,7 @@ interface Props {
 
 export default function SheetDataEditorCell({
   rowId,
+  columnPosition,
   columnDefinition,
   value,
   onUpdated,
@@ -84,10 +86,18 @@ export default function SheetDataEditorCell({
         <div
           role="button"
           tabIndex={0}
+          data-column-position={columnPosition}
+          aria-disabled={readOnly}
+          onKeyDown={(event) => {
+            if (!readOnly && ['Enter', 'F2', ' '].includes(event.key)) {
+              event.preventDefault();
+              setEditMode(true);
+            }
+          }}
           aria-label={`row ${Number(rowId) + 1} ${columnDefinition.label} ${displayValue}`}
           {...longPressHandlers}
           onClick={(e) => !readOnly && e.detail > 1 && setEditMode(true)}
-          className={`h-full w-full py-4 pr-3 pl-4 ${cellBackgroundColor} touch-manipulation truncate overflow-hidden whitespace-nowrap`}
+          className={`hello-csv-cell h-full w-full py-2 pr-3 pl-4 ${cellBackgroundColor} touch-manipulation truncate overflow-hidden whitespace-nowrap`}
           title={valueEmpty ? undefined : `${displayValue}`}
         >
           {columnDefinition.customRender
@@ -127,6 +137,8 @@ export default function SheetDataEditorCell({
 
     return (
       <Select
+        autoFocus
+        aria-label={`edit row ${Number(rowId) + 1}'s ${columnDefinition.label}`}
         searchable
         options={selectOptions}
         value={value}
@@ -143,6 +155,8 @@ export default function SheetDataEditorCell({
 
     return (
       <Select
+        autoFocus
+        aria-label={`edit row ${Number(rowId) + 1}'s ${columnDefinition.label}`}
         searchable
         options={selectOptions}
         value={value}

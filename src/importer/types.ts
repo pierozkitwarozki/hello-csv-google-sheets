@@ -42,6 +42,7 @@ export interface ImporterDefinition {
   file?: File | null;
   skipSummary?: boolean;
   skipHeaderMapping?: boolean;
+  preparingMessage?: string;
   customSummary?: CustomSummaryData;
 }
 

@@ -1,5 +1,13 @@
-import { useRef, useEffect, useMemo, useId, useState } from 'preact/hooks';
+import {
+  useRef,
+  useEffect,
+  useMemo,
+  useId,
+  useState,
+  useCallback,
+} from 'preact/hooks';
 
+import PreparingPreview from '../components/PreparingPreview';
 import HeaderMapper from '../mapper/components/HeaderMapper';
 import SheetDataEditor from '../sheet/components/SheetDataEditor';
 import ImportStatus from '../status/components/ImportStatus';
@@ -47,13 +55,20 @@ function ImporterBody({
 }: ImporterDefinitionWithDefaults) {
   const { t } = useTranslations();
 
-  const isInitialRender = useRef(true);
-  const targetRef = useRef<HTMLDivElement | null>(null);
-
   const state = useImporterState();
   const dispatch = useImporterStateDispatch();
 
   const idPrefix = useId();
+  const [isPreparing, setIsPreparing] = useState(false);
+  const [preparationFailed, setPreparationFailed] = useState(false);
+  const mounted = useRef(true);
+  const preparationInFlight = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const [customFile, setCustomFile] = useState<File | null>(null);
 
   const {
@@ -64,15 +79,6 @@ function ImporterBody({
     parsedFile,
     validationErrors,
   } = state;
-
-  useEffect(() => {
-    if (isInitialRender.current) {
-      isInitialRender.current = false;
-      return;
-    }
-
-    targetRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [mode]);
 
   const currentSheetData = sheetData.find(
     (sheet) => sheet.sheetId === currentSheetId
@@ -88,7 +94,7 @@ function ImporterBody({
     (sheet) => sheet.id === currentSheetId
   )!;
 
-  const enumLabelDict = getEnumLabelDict(sheets);
+  const enumLabelDict = useMemo(() => getEnumLabelDict(sheets), [sheets]);
 
   const preventUploadOnErrors =
     typeof preventUploadOnValidationErrors === 'function'
@@ -97,58 +103,75 @@ function ImporterBody({
 
   const preventUpload = preventUploadOnErrors && validationErrors.length > 0;
 
-  function onFileUploaded(file: File) {
-    convertCsvFile(file, customFileLoaders).then((csvFile) => {
-      parseCsv({
-        file: csvFile,
-        onCompleted: async (newParsed) => {
-          const csvHeaders = newParsed.meta.fields!;
+  const onFileUploaded = useCallback(
+    (file: File) => {
+      convertCsvFile(file, customFileLoaders).then((csvFile) => {
+        parseCsv({
+          file: csvFile,
+          onCompleted: async (newParsed) => {
+            const csvHeaders = newParsed.meta.fields!;
 
-          const allSheetColumnIds = sheets.flatMap(sheet => 
-            sheet.columns.map(column => column.id)
-          );
-
-          const unmappedColumns = csvHeaders.filter(csvHeader => {
-            if (!csvHeader || csvHeader.trim() === '' || csvHeader.startsWith('_')) {
-              return false;
-            }
-
-            const normalizedCsvHeader = csvHeader.toLowerCase().trim();
-            const matchesColumnId = allSheetColumnIds.some(id => 
-              id.toLowerCase().trim() === normalizedCsvHeader
+            const allSheetColumnIds = sheets.flatMap((sheet) =>
+              sheet.columns.map((column) => column.id)
             );
 
-            return !matchesColumnId
-          });
+            const unmappedColumns = csvHeaders.filter((csvHeader) => {
+              if (
+                !csvHeader ||
+                csvHeader.trim() === '' ||
+                csvHeader.startsWith('_')
+              ) {
+                return false;
+              }
 
-          const unmappedSheetColumnDefinitons: SheetColumnDefinition[] = unmappedColumns.map(column => ({
-            id: column,
-            type: 'string',
-            label: column
-          }));
+              const normalizedCsvHeader = csvHeader.toLowerCase().trim();
+              const matchesColumnId = allSheetColumnIds.some(
+                (id) => id.toLowerCase().trim() === normalizedCsvHeader
+              );
 
-          currentSheetDefinition.columns = [...currentSheetDefinition.columns, ...unmappedSheetColumnDefinitons];
+              return !matchesColumnId;
+            });
 
-          const suggestedMappings =
-            customSuggestedMapper != null
-              ? await customSuggestedMapper(sheets, csvHeaders)
-              : buildSuggestedHeaderMappings(sheets, csvHeaders);
+            const unmappedSheetColumnDefinitons: SheetColumnDefinition[] =
+              unmappedColumns.map((column) => ({
+                id: column,
+                type: 'string',
+                label: column,
+              }));
 
-          dispatch({
-            type: 'FILE_PARSED',
-            payload: { parsed: newParsed, rowFile: file },
-          });
+            currentSheetDefinition.columns = [
+              ...currentSheetDefinition.columns,
+              ...unmappedSheetColumnDefinitons,
+            ];
 
-          dispatch({
-            type: 'COLUMN_MAPPING_CHANGED',
-            payload: {
-              mappings: suggestedMappings,
-            },
-          });
-        },
+            const suggestedMappings =
+              customSuggestedMapper != null
+                ? await customSuggestedMapper(sheets, csvHeaders)
+                : buildSuggestedHeaderMappings(sheets, csvHeaders);
+
+            dispatch({
+              type: 'FILE_PARSED',
+              payload: { parsed: newParsed, rowFile: file },
+            });
+
+            dispatch({
+              type: 'COLUMN_MAPPING_CHANGED',
+              payload: {
+                mappings: suggestedMappings,
+              },
+            });
+          },
+        });
       });
-    });
-  }
+    },
+    [
+      customFileLoaders,
+      sheets,
+      customSuggestedMapper,
+      currentSheetDefinition,
+      dispatch,
+    ]
+  );
 
   function onEnterDataManually() {
     dispatch({
@@ -166,16 +189,35 @@ function ImporterBody({
     });
   }
 
-  async function onMappingsSet() {
-    const mappedData = getMappedData(sheets, columnMappings ?? [], parsedFile!);
-
-    const newMappedData =
-      onDataColumnsMapped != null
-        ? await onDataColumnsMapped(mappedData)
-        : mappedData;
-
-    dispatch({ type: 'DATA_MAPPED', payload: { mappedData: newMappedData } });
-  }
+  const onMappingsSet = useCallback(async () => {
+    if (preparationInFlight.current) return;
+    preparationInFlight.current = true;
+    setPreparationFailed(false);
+    setIsPreparing(true);
+    try {
+      await delay(0);
+      if (!mounted.current) return;
+      const mappedData = getMappedData(
+        sheets,
+        columnMappings ?? [],
+        parsedFile!
+      );
+      const newMappedData =
+        onDataColumnsMapped != null
+          ? await onDataColumnsMapped(mappedData)
+          : mappedData;
+      if (mounted.current)
+        dispatch({
+          type: 'DATA_MAPPED',
+          payload: { mappedData: newMappedData },
+        });
+    } catch {
+      if (mounted.current) setPreparationFailed(true);
+    } finally {
+      preparationInFlight.current = false;
+      if (mounted.current) setIsPreparing(false);
+    }
+  }, [sheets, columnMappings, parsedFile, onDataColumnsMapped, dispatch]);
 
   function onCellChanged(payload: CellChangedPayload) {
     dispatch({ type: 'CELL_CHANGED', payload });
@@ -246,14 +288,11 @@ function ImporterBody({
       return;
     }
     dispatch({ type: 'CUSTOM_SUMMARY_SET', payload: { customSummary } });
-  }, [customSummary]);
+  }, [customSummary, dispatch]);
 
   return (
     <ThemeSetter>
-      <Root
-        ref={targetRef}
-        className={`${mode === 'submit' || mode === 'failed' || mode === 'completed' ? 'h-full' : ''}`}
-      >
+      <Root className="h-full">
         {mode === 'upload' && (
           <Uploader
             onFileUploaded={onFileUploaded}
@@ -263,17 +302,32 @@ function ImporterBody({
         )}
 
         {mode === 'mapping' && (
-          <HeaderMapper
-            onMappingsChanged={onMappingsChanged}
-            onMappingsSet={onMappingsSet}
-            onBack={onBackToUpload}
-            isFirstStep={customFile != null}
-            skipHeaderMapping={skipHeaderMapping ?? false}
-          />
+          <>
+            <div
+              className={isPreparing || preparationFailed ? 'hidden' : 'h-full'}
+            >
+              <HeaderMapper
+                onMappingsChanged={onMappingsChanged}
+                onMappingsSet={onMappingsSet}
+                onBack={onBackToUpload}
+                isFirstStep={customFile != null}
+                skipHeaderMapping={skipHeaderMapping ?? false}
+              />
+            </div>
+            {isPreparing && <PreparingPreview />}
+            {preparationFailed && (
+              <div className="hello-csv-preparing" role="alert">
+                <span>{t('importer.loader.failed')}</span>
+                <Button onClick={onMappingsSet}>
+                  {t('importer.loader.retry')}
+                </Button>
+              </div>
+            )}
+          </>
         )}
         {mode === 'preview' && (
           // TODO: Move these to separate component in future PR
-          <div className="flex h-full flex-col">
+          <div className="hello-csv-preview flex h-full min-h-0 flex-col">
             <div className="flex-none">
               <SheetsSwitcher
                 idPrefix={idPrefix}
@@ -284,7 +338,7 @@ function ImporterBody({
               />
             </div>
             <div
-              className="flex-1 overflow-auto"
+              className="min-h-0 flex-1"
               role="tabpanel"
               id={`${idPrefix}-tabpanel-${currentSheetId}`}
               aria-labelledby={`${idPrefix}-tab-${currentSheetId}`}
@@ -307,7 +361,7 @@ function ImporterBody({
               {currentSheetData.rows.length > 0 && (
                 <div className="mt-5 flex justify-between">
                   <div>
-                    {(columnMappings != null && !skipHeaderMapping) && (
+                    {columnMappings != null && !skipHeaderMapping && (
                       <BackToMappingButton onBackToMapping={onBackToMapping} />
                     )}
                   </div>

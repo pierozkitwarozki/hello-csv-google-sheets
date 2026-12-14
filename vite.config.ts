@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
 import dts from 'vite-plugin-dts';
 import tailwindcss from '@tailwindcss/vite';
-import type { UserConfig } from 'vite';
+import type { UserConfig } from 'vitest/config';
 import cssInjectedByJsPlugin from 'vite-plugin-css-injected-by-js';
 
 // https://vite.dev/config/
@@ -24,13 +24,17 @@ export default defineConfig(({ mode }): UserConfig => {
   };
 
   return {
+    test: { include: ['src/**/*.test.{js,ts,tsx}'] },
     plugins: [
       tailwindcss(),
       isReact ? react() : preact(),
       mode === 'bundled' && cssInjectedByJsPlugin(),
       dts({
         outDir: 'dist/types',
-        insertTypesEntry: true,
+        insertTypesEntry: false,
+        pathsToAliases: false,
+        aliasesExclude: [/^preact($|\/)/, /^react($|\/)/, /^react-dom($|\/)/],
+        exclude: ['src/**/*.test.*'],
       }),
     ],
     define: {
@@ -48,13 +52,13 @@ export default defineConfig(({ mode }): UserConfig => {
             'preact/hooks': 'react',
             'preact/test-utils': 'react-dom/test-utils',
             'preact/debug': 'react',
-            preact: 'react',
+            preact: resolve(__dirname, 'src/shims/react-shim.js'),
           }
         : baseAlias,
     },
     build: {
       lib: {
-        entry: resolve(__dirname, 'src/index.ts'),
+        entry: resolve(__dirname, isReact ? 'src/react.ts' : 'src/index.ts'),
         name: 'hello-csv',
         formats: ['es', 'cjs', 'umd'],
         fileName: (format) => `index.${format}.js`,
@@ -63,7 +67,7 @@ export default defineConfig(({ mode }): UserConfig => {
         external: isBundled
           ? []
           : isReact
-            ? ['react', 'react-dom']
+            ? ['react', 'react-dom', 'react-dom/client']
             : ['preact'],
         output: {
           globals: isBundled
@@ -72,6 +76,7 @@ export default defineConfig(({ mode }): UserConfig => {
                 preact: isReact ? 'React' : 'Preact',
                 react: 'React',
                 'react-dom': 'ReactDOM',
+                'react-dom/client': 'ReactDOM',
               },
         },
       },

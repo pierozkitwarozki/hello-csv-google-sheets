@@ -111,7 +111,9 @@ export function applyValidations(
     if (sheetData) {
       const errors = validateSheet(sheetDefinition, sheetData, sheetStates);
 
-      validationErrors.push(...errors);
+      for (const error of errors) {
+        validationErrors.push(error);
+      }
     }
   });
 

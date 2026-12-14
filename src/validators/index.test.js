@@ -271,3 +271,50 @@ describe('fieldIsRequired', () => {
     expect(fieldIsRequired(field)).toEqual(false);
   });
 });
+
+
+describe('applyValidations large imports', () => {
+  it('preserves every validation error and its order for 5000 invalid rows', () => {
+    const columns = Array.from({ length: 40 }, (_, index) => ({
+      id: `required_${index}`,
+      validators: [{ validate: 'required' }],
+    }));
+    const rows = Array.from({ length: 5000 }, () => ({ invoiceNumber: 'FV' }));
+
+    const errors = applyValidations(
+      [{ id: 'invoices', columns }],
+      [{ sheetId: 'invoices', rows }]
+    );
+
+    expect(errors).toEqual(
+      columns.flatMap((column) =>
+        rows.map((_, rowIndex) => ({
+          sheetId: 'invoices',
+          columnId: column.id,
+          rowIndex,
+          message: 'validators.required',
+        }))
+      )
+    );
+  });
+
+  it('preserves sheet order and skips definitions without matching data', () => {
+    const columns = [{ id: 'amount', validators: [{ validate: 'required' }] }];
+    const errors = applyValidations(
+      ['first', 'missing', 'second'].map((id) => ({ id, columns })),
+      ['second', 'first'].map((sheetId) => ({
+        sheetId,
+        rows: [{ invoiceNumber: 'FV' }, { amount: 100 }, {}],
+      }))
+    );
+
+    expect(errors).toEqual(
+      ['first', 'second'].map((sheetId) => ({
+        sheetId,
+        columnId: 'amount',
+        rowIndex: 0,
+        message: 'validators.required',
+      }))
+    );
+  });
+});

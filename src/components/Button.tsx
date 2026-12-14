@@ -85,18 +85,21 @@ export default function Button({
   disabled,
   onClick,
   withFullWidth,
+  style,
 }: Props) {
   const componentClassName = baseClasses({ variant, disabled, withFullWidth });
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      className={componentClassName}
+    <button
+      type="button"
+      disabled={disabled}
+      style={style}
+      data-variant={variant ?? 'primary'}
+      className={`hello-csv-button ${componentClassName}`}
       onClick={onClick}
       aria-disabled={disabled}
     >
       {children}
-    </div>
+    </button>
   );
 }

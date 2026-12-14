@@ -60,3 +60,20 @@ From CDN
 ## Documentation
 
 Current documentation could be find [here](https://hellocsv.mintlify.app/)
+
+
+### Large import regression checks
+
+The preview renders a measured window of rows while keeping the complete sheet in memory. Sorting, search, selection, CSV export and submission operate on the complete corresponding data set. An active cell stays mounted while scrolling so its draft can be committed before the row leaves the window.
+
+```sh
+npm ci
+npm test -- --run
+npx playwright install chromium
+npm run test:browser
+npm run test:distribution
+```
+
+`test:browser` builds React, Preact and bundled distributions first. It covers 500–5000 records, full submission order and values, editing after sort/filter, active edits during scrolling, keyboard navigation, read-only/calculated/enum/reference columns, filtered export/removal, variable row heights, manual mapping and explicit retry after mapping failure. `test:distribution` checks React UMD globals and React/Preact public JSX types. Set `CHROME_PATH` to use an existing compatible Chromium executable instead of the Playwright download.
+
+The optional `preparingMessage` prop supplies localized text while the importer prepares the editable preview. Host applications can theme the scoped `hello-csv-*` classes and CSS custom properties without depending on generated utility class names. The viewport never limits the rows passed to `onComplete`.

@@ -20,7 +20,7 @@ import {
 import SheetDataEditorTable from './SheetDataEditorTable';
 import SheetDataEditorHeader from './SheetDataEditorHeader';
 import SheetDataEditorActions from './SheetDataEditorActions';
-import { useFilteredRowData } from '../utils';
+import { filterSheetRows, indexValidationErrors } from '../utils';
 import { useImporterState } from '@/importer/reducer';
 
 interface Props {
@@ -58,31 +58,30 @@ export default function SheetDataEditor({
     setViewMode('all');
   }, [sheetDefinition]);
 
-  const rowData = useFilteredRowData(
-    data,
-    allData,
-    viewMode,
-    sheetValidationErrors,
-    errorColumnFilter,
-    sheetDefinition,
-    searchPhrase
+  const validationIndex = useMemo(
+    () => indexValidationErrors(sheetValidationErrors),
+    [sheetValidationErrors]
   );
-
-  const rowValidationSummary = useMemo(() => {
-    const allRows = data.rows;
-    const validRows = allRows.filter(
-      (_, index) =>
-        !sheetValidationErrors.some((error) => error.rowIndex === index)
-    );
-    const invalidRows = allRows.filter((_, index) =>
-      sheetValidationErrors.some((error) => error.rowIndex === index)
-    );
-    return {
-      all: allRows.length,
-      valid: validRows.length,
-      errors: invalidRows.length,
-    };
-  }, [data, sheetValidationErrors]);
+  const rowIndices = useMemo(
+    () => new Map(data.rows.map((row, index) => [row, index])),
+    [data.rows]
+  );
+  const rowData = useMemo(
+    () =>
+      filterSheetRows(
+        data.rows,
+        viewMode,
+        validationIndex,
+        errorColumnFilter,
+        searchPhrase
+      ),
+    [data.rows, viewMode, validationIndex, errorColumnFilter, searchPhrase]
+  );
+  const rowValidationSummary = {
+    all: data.rows.length,
+    valid: data.rows.length - validationIndex.byRow.size,
+    errors: validationIndex.byRow.size,
+  };
 
   const columns = useMemo<ColumnDef<SheetRow>[]>(
     () =>
@@ -99,6 +98,7 @@ export default function SheetDataEditor({
   const table = useReactTable<SheetRow>({
     data: rowData,
     columns,
+    getRowId: (row, index) => String(rowIndices.get(row) ?? index),
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
   });
@@ -119,7 +119,7 @@ export default function SheetDataEditor({
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="hello-csv-editor flex h-full min-h-0 flex-col">
       <div className="flex-none">
         <SheetDataEditorActions
           sheetDefinition={sheetDefinition}
@@ -134,26 +134,25 @@ export default function SheetDataEditor({
           setErrorColumnFilter={setErrorColumnFilter}
           removeRows={removeRows}
           addEmptyRow={addEmptyRow}
-          sheetValidationErrors={sheetValidationErrors}
+          validationIndex={validationIndex}
           rowValidationSummary={rowValidationSummary}
           resetState={resetState}
           enumLabelDict={enumLabelDict}
         />
       </div>
 
-      <div className="min-h-0 flex-1 overflow-auto">
-        <SheetDataEditorTable
-          table={table}
-          sheetDefinition={sheetDefinition}
-          visibleData={rowData}
-          allData={allData}
-          sheetValidationErrors={sheetValidationErrors}
-          onCellValueChanged={onCellValueChanged}
-          selectedRows={selectedRows}
-          setSelectedRows={setSelectedRows}
-          enumLabelDict={enumLabelDict}
-        />
-      </div>
+      <SheetDataEditorTable
+        table={table}
+        sheetDefinition={sheetDefinition}
+        visibleData={rowData}
+        allData={allData}
+        validationIndex={validationIndex}
+        rowIndices={rowIndices}
+        onCellValueChanged={onCellValueChanged}
+        selectedRows={selectedRows}
+        setSelectedRows={setSelectedRows}
+        enumLabelDict={enumLabelDict}
+      />
     </div>
   );
 }

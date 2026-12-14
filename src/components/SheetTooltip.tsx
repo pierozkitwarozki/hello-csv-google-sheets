@@ -55,7 +55,7 @@ export default function SheetTooltip({
 
   // Add tabIndex to make the tooltip focusable
   return (
-    <div className={tooltipWrapperClassName} tabIndex={0}>
+    <div className={tooltipWrapperClassName}>
       {children}
       {tooltipText && <span className={tooltipClassName}>{tooltipText}</span>}
     </div>

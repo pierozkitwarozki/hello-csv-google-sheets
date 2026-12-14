@@ -17,8 +17,5 @@ export function eachWithObject<T, P>(
 }
 
 export function hasData(row: Record<string, any>) {
-  const data = { ...row };
-  delete data.rowIndex;
-  const values = Object.values(data);
-  return values.length > 0;
+  return Object.keys(row).some((key) => key !== 'rowIndex');
 }
