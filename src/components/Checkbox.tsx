@@ -4,9 +4,17 @@ interface Props {
   checked: boolean;
   setChecked: (checked: boolean) => void;
   label?: string;
+  'aria-label'?: string;
+  inputAttributes?: { 'data-column-position': number };
 }
 
-export default function Checkbox({ checked, setChecked, label }: Props) {
+export default function Checkbox({
+  checked,
+  setChecked,
+  label,
+  inputAttributes,
+  'aria-label': ariaLabel,
+}: Props) {
   const id = useId();
 
   return (
@@ -14,6 +22,8 @@ export default function Checkbox({ checked, setChecked, label }: Props) {
       <div className="flex h-6 shrink-0 items-center">
         <div className="group grid size-4 grid-cols-1">
           <input
+            {...inputAttributes}
+            aria-label={ariaLabel}
             checked={checked}
             onChange={(e) => setChecked((e.target as HTMLInputElement).checked)}
             id={id}

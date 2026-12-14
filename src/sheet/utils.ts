@@ -15,7 +15,6 @@ import {
   SheetState,
   SheetViewMode,
 } from '../types';
-import { useMemo } from 'preact/hooks';
 
 export function extractReferenceColumnPossibleValues(
   columnDefinition: SheetColumnReferenceDefinition,
@@ -42,65 +41,52 @@ export function findRowIndex(
   return allData.find((d) => d.sheetId === sheetId)!.rows.indexOf(row);
 }
 
-export function useFilteredRowData(
-  data: SheetState,
-  allData: SheetState[],
+export function indexValidationErrors(errors: ImporterValidationError[]) {
+  const byRow = new Map<number, Map<string, ImporterValidationError[]>>();
+  const byColumn = new Map<string, Set<number>>();
+  for (const error of errors) {
+    let columns = byRow.get(error.rowIndex);
+    if (!columns) {
+      columns = new Map();
+      byRow.set(error.rowIndex, columns);
+    }
+    const cell = columns.get(error.columnId) ?? [];
+    cell.push(error);
+    columns.set(error.columnId, cell);
+    const rows = byColumn.get(error.columnId) ?? new Set<number>();
+    rows.add(error.rowIndex);
+    byColumn.set(error.columnId, rows);
+  }
+  return { byRow, byColumn };
+}
+
+export type ValidationIndex = ReturnType<typeof indexValidationErrors>;
+
+export function filterSheetRows(
+  rows: SheetRow[],
   viewMode: SheetViewMode,
-  sheetValidationErrors: ImporterValidationError[],
+  validationIndex: ValidationIndex,
   errorColumnFilter: string | null,
-  sheetDefinition: SheetDefinition,
   searchPhrase: string
 ) {
-  const rowData = useMemo(() => {
-    let rows = data.rows;
-    switch (viewMode) {
-      case 'errors':
-        rows = data.rows.filter((_, index) =>
-          sheetValidationErrors.some((error) => error.rowIndex === index)
-        );
-        break;
-      case 'valid':
-        rows = data.rows.filter(
-          (_, index) =>
-            !sheetValidationErrors.some((error) => error.rowIndex === index)
-        );
-        break;
-      case 'all':
-      default:
-        rows = data.rows;
-    }
-
-    if (errorColumnFilter != null) {
-      rows = rows.filter((row) => {
-        const rowIndex = findRowIndex(allData, sheetDefinition.id, row);
-        const error = sheetValidationErrors.find(
-          (error) =>
-            error.rowIndex === rowIndex && error.columnId === errorColumnFilter
-        );
-        return error != null;
-      });
-    }
-
-    if (searchPhrase.trim() !== '') {
-      rows = rows.filter((row) =>
-        Object.values(row).some((cellValue) =>
-          normalizeValue(cellValue)?.includes(normalizeValue(searchPhrase)!)
-        )
-      );
-    }
-
-    return rows;
-  }, [
-    data,
-    viewMode,
-    sheetValidationErrors,
-    errorColumnFilter,
-    sheetDefinition.id,
-    allData,
-    searchPhrase,
-  ]);
-
-  return rowData;
+  const search =
+    searchPhrase.trim() === '' ? null : normalizeValue(searchPhrase);
+  return rows.filter((row, index) => {
+    const hasErrors = validationIndex.byRow.has(index);
+    if (viewMode === 'errors' && !hasErrors) return false;
+    if (viewMode === 'valid' && hasErrors) return false;
+    if (
+      errorColumnFilter != null &&
+      !validationIndex.byColumn.get(errorColumnFilter)?.has(index)
+    )
+      return false;
+    return (
+      search == null ||
+      Object.values(row).some((value) =>
+        normalizeValue(value)?.includes(search)
+      )
+    );
+  });
 }
 
 export function isColumnReadOnly(

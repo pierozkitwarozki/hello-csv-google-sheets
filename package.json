@@ -1,6 +1,6 @@
 {
   "name": "hello-csv-custom-file",
-  "version": "0.6.27",
+  "version": "0.6.32",
   "description": "A modern CSV importer written in Preact",
   "author": "HelloCSV",
   "license": "MIT",
@@ -40,25 +40,27 @@
     "deploy": "gh-pages -d example-preact/dist",
     "postpublish": "npm run deploy",
     "lint": "eslint --max-warnings=0 \"src/**/*.{ts,tsx}\"",
-    "format_check": "prettier --check \"src/**/*.tsx\" \"src/**/*.ts\""
+    "format_check": "prettier --check \"src/**/*.tsx\" \"src/**/*.ts\"",
+    "test:browser": "npm run build && playwright test",
+    "test:distribution": "node --test tests/distribution.test.mjs"
   },
   "exports": {
     "./react": {
+      "types": "./dist/types/react.d.ts",
       "import": "./dist/react/index.es.js",
-      "require": "./dist/react/index.cjs.js",
-      "types": "./dist/types/index.d.ts"
+      "require": "./dist/react/index.cjs.js"
     },
     "./react/index.css": "./dist/react/hello-csv-custom-file.css",
     "./preact": {
+      "types": "./dist/types/index.d.ts",
       "import": "./dist/preact/index.es.js",
-      "require": "./dist/preact/index.cjs.js",
-      "types": "./dist/types/index.d.ts"
+      "require": "./dist/preact/index.cjs.js"
     },
     "./preact/index.css": "./dist/preact/hello-csv-custom-file.css",
     "./bundled": {
+      "types": "./dist/types/index.d.ts",
       "import": "./dist/bundled/index.es.js",
-      "require": "./dist/bundled/index.cjs.js",
-      "types": "./dist/types/index.d.ts"
+      "require": "./dist/bundled/index.cjs.js"
     },
     "./bundled/index.css": "./dist/bundled/hello-csv-custom-file.css"
   },
@@ -79,10 +81,13 @@
     }
   },
   "devDependencies": {
+    "@playwright/test": "^1.64.1",
     "@preact/preset-vite": "^2.10.1",
     "@tailwindcss/vite": "^4.0.4",
     "@types/dropzone": "^5.7.9",
     "@types/papaparse": "5.3.15",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "5.57.1",
     "@typescript-eslint/parser": "5.57.1",
     "@vitejs/plugin-react": "^4.4.1",
@@ -114,6 +119,7 @@
     "@headlessui/react": "^2.2.0",
     "@heroicons/react": "^2.2.0",
     "@tanstack/react-table": "^8.21.2",
+    "@tanstack/react-virtual": "^3.14.21",
     "cva": "npm:class-variance-authority@^0.7.1",
     "papaparse": "^5.4.1"
   }

@@ -57,13 +57,14 @@ const buttonStyles = cva(
 
 export default function ButtonGroup({ activeButton, buttons }: Props) {
   return (
-    <span className="isolate inline-flex rounded-md shadow-xs">
+    <span className="hello-csv-view-filter isolate inline-flex rounded-md shadow-xs">
       {buttons.map((button, index) => (
         <button
           key={button.value}
           type="button"
           onClick={button.onClick}
-          aria-current={button.value === activeButton}
+          aria-pressed={button.value === activeButton}
+          data-variant={button.variant}
           className={buttonStyles({
             active: button.value === activeButton,
             variant: button.variant,

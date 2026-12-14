@@ -7,7 +7,7 @@ import {
   Select,
   Tooltip,
 } from '@/components';
-import { downloadSheetAsCsv, removeDuplicates } from '@/utils';
+import { downloadSheetAsCsv } from '@/utils';
 import {
   TrashIcon,
   PlusIcon,
@@ -16,13 +16,13 @@ import {
 } from '@heroicons/react/24/outline';
 import { useTranslations } from '@/i18';
 import {
-  ImporterValidationError,
   RemoveRowsPayload,
   EnumLabelDict,
   SheetDefinition,
   SheetRow,
   SheetViewMode,
 } from '@/types';
+import { ValidationIndex } from '../utils';
 import { useImporterDefinition } from '@/importer/hooks';
 
 interface Props {
@@ -38,7 +38,7 @@ interface Props {
   setErrorColumnFilter: (mode: string | null) => void;
   removeRows: (payload: RemoveRowsPayload) => void;
   addEmptyRow: () => void;
-  sheetValidationErrors: ImporterValidationError[];
+  validationIndex: ValidationIndex;
   rowValidationSummary: Record<SheetViewMode, number>;
   resetState: () => void;
   enumLabelDict: EnumLabelDict;
@@ -57,7 +57,7 @@ export default function SheetDataEditorActions({
   setErrorColumnFilter,
   removeRows,
   addEmptyRow,
-  sheetValidationErrors,
+  validationIndex,
   rowValidationSummary,
   resetState,
   enumLabelDict,
@@ -70,29 +70,16 @@ export default function SheetDataEditorActions({
   const [resetConfirmationModalOpen, setResetConfirmationModalOpen] =
     useState(false);
 
-  const disabledButtonClasses =
-    'pointer-events-none cursor-not-allowed opacity-50';
-
   function errorFilterOption(columnId: string) {
-    const columnDefinition = sheetDefinition.columns.find(
-      (c) => c.id === columnId
-    );
-
-    const count = removeDuplicates(
-      sheetValidationErrors
-        .filter((error) => error.columnId === columnId)
-        .map((row) => row.rowIndex)
-    ).length;
-
+    const column = sheetDefinition.columns.find((item) => item.id === columnId);
     return {
-      label: `${columnDefinition?.label || columnId} (${count})`,
+      label: `${column?.label || columnId} (${validationIndex.byColumn.get(columnId)?.size ?? 0})`,
       value: columnId,
     };
   }
-
-  const filterByErrorOptions = removeDuplicates(
-    sheetValidationErrors.map((error) => error.columnId)
-  ).map((columnId) => errorFilterOption(columnId));
+  const filterByErrorOptions = [...validationIndex.byColumn.keys()].map(
+    errorFilterOption
+  );
 
   if (
     errorColumnFilter != null &&
@@ -138,8 +125,8 @@ export default function SheetDataEditorActions({
   }
 
   return (
-    <div className="my-5 flex items-center">
-      <div className="flex grow flex-wrap items-center gap-5">
+    <div className="hello-csv-toolbar my-3 flex items-center">
+      <div className="flex grow flex-wrap items-center gap-3">
         <div>
           <ButtonGroup activeButton={viewMode} buttons={viewModeButtons} />
         </div>
@@ -149,6 +136,7 @@ export default function SheetDataEditorActions({
           value={searchPhrase}
           onChange={(v) => setSearchPhrase(v as string)}
           placeholder={t('sheet.search')}
+          aria-label={t('sheet.search')}
           iconBuilder={(props) => <MagnifyingGlassIcon {...props} />}
         />
 
@@ -159,28 +147,32 @@ export default function SheetDataEditorActions({
               : 'sheet.removeRowsTooltip'
           )}
         >
-          <TrashIcon
-            role="button"
-            tabIndex={0}
-            aria-label={t(
-              selectedRows.length <= 0
-                ? 'sheet.removeRowsTooltipNoRowsSelected'
-                : 'sheet.removeRowsTooltip'
-            )}
-            className={`h-6 w-6 ${selectedRows.length > 0 ? 'cursor-pointer' : disabledButtonClasses}`}
+          <button
+            type="button"
+            className="hello-csv-icon-button"
+            disabled={selectedRows.length === 0}
+            aria-label={t('sheet.removeRowsTooltip')}
             onClick={() => setRemoveConfirmationModalOpen(true)}
-          />
+          >
+            <TrashIcon aria-hidden="true" className="size-5" />
+          </button>
         </Tooltip>
-
         <Tooltip tooltipText={t('sheet.addRowsTooltip')}>
-          <PlusIcon className="h-6 w-6 cursor-pointer" onClick={addEmptyRow} />
+          <button
+            type="button"
+            className="hello-csv-icon-button"
+            aria-label={t('sheet.addRowsTooltip')}
+            onClick={addEmptyRow}
+          >
+            <PlusIcon aria-hidden="true" className="size-5" />
+          </button>
         </Tooltip>
-
         <Tooltip tooltipText={t('sheet.downloadSheetTooltip')}>
-          <ArrowDownTrayIcon
-            className={`h-6 w-6 ${
-              rowData.length > 0 ? 'cursor-pointer' : disabledButtonClasses
-            }`}
+          <button
+            type="button"
+            className="hello-csv-icon-button"
+            disabled={rowData.length === 0}
+            aria-label={t('sheet.downloadSheetTooltip')}
             onClick={() =>
               downloadSheetAsCsv(
                 sheetDefinition,
@@ -189,7 +181,9 @@ export default function SheetDataEditorActions({
                 csvDownloadMode
               )
             }
-          />
+          >
+            <ArrowDownTrayIcon aria-hidden="true" className="size-5" />
+          </button>
         </Tooltip>
 
         <Select
