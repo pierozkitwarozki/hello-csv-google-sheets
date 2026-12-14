@@ -155,9 +155,9 @@ export default function EmployeeSheetImporter() {
         <Importer
           allowManualDataEntry
           sheets={[EMPLOYEE_SHEET, COMPANY_SHEET]}
-          onDataColumnsMapped={(sheets) => {
+          onDataColumnsMapped={(sheets: any) => {
             const sheet = sheets.find(
-              (sheet) => sheet.sheetId === 'companies'
+              (sheet: any) => sheet.sheetId === 'companies'
             )!;
             const seen = new Set();
             sheet.rows = [...sheet.rows].filter((row: SheetRow) => {

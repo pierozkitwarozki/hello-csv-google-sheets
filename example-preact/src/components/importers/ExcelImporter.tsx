@@ -140,21 +140,21 @@ export default function ExcelImporter() {
                   id: 'full_address',
                   type: 'calculated',
                   typeArguments: {
-                    getValue: (row) =>
+                    getValue: (row: any) =>
                       `${row.address}, ${row.city}, ${row.state} ${row.zip_code}`,
                   },
                 },
               ],
             },
           ]}
-          onDataColumnsMapped={(dataColumns) => {
+          onDataColumnsMapped={(dataColumns: any) => {
             return dataColumns;
           }}
           customFileLoaders={[
             {
               mimeType: XLSX_FILE_MIME_TYPE,
               label: 'XLSX',
-              convert: (loadEvent, file) => {
+              convert: (loadEvent: any, file: any) => {
                 const data = new Uint8Array(
                   loadEvent.target?.result as ArrayBuffer
                 );

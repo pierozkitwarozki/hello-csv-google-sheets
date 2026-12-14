@@ -114,14 +114,14 @@ export default function EmployeeImporter() {
                   id: 'full_address',
                   type: 'calculated',
                   typeArguments: {
-                    getValue: (row) =>
+                    getValue: (row: any) =>
                       `${row.address}, ${row.city}, ${row.state} ${row.zip_code}`,
                   },
                 },
               ],
             },
           ]}
-          onDataColumnsMapped={(dataColumns) => {
+          onDataColumnsMapped={(dataColumns: any) => {
             return dataColumns;
           }}
           onComplete={onComplete}
